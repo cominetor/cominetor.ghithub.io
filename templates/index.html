@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore PDF Annunci Mascus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>Genera la scheda prodotto in PDF</h1>
+            <p>Inserisci il link a un annuncio Mascus per estrarre automaticamente le informazioni principali e creare una scheda in PDF.</p>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <section class="card">
+            <form method="post" class="url-form">
+                <label for="url">URL dell'annuncio Mascus</label>
+                <div class="input-group">
+                    <input type="url" name="url" id="url" placeholder="https://www.mascus.it/..." value="{{ url }}" required>
+                    <button type="submit">Analizza</button>
+                </div>
+            </form>
+        </section>
+
+        {% if data %}
+            <section class="card results">
+                <h2>Dettagli estratti</h2>
+                <div class="details">
+                    {% if data.title %}<p><strong>Titolo:</strong> {{ data.title }}</p>{% endif %}
+                    {% if data.price %}<p><strong>Prezzo:</strong> {{ data.price }}{% if data.currency and data.currency not in data.price %} {{ data.currency }}{% endif %}</p>{% endif %}
+                    {% if data.location %}<p><strong>Località:</strong> {{ data.location }}</p>{% endif %}
+                    {% if data.seller %}<p><strong>Venditore:</strong> {{ data.seller }}</p>{% endif %}
+                    {% if data.description %}
+                        <div class="description">
+                            <h3>Descrizione</h3>
+                            <p>{{ data.description }}</p>
+                        </div>
+                    {% endif %}
+                    {% if data.specs %}
+                        <div class="specs">
+                            <h3>Specifiche tecniche</h3>
+                            <dl>
+                                {% for key, value in data.specs %}
+                                    <dt>{{ key }}</dt>
+                                    <dd>{{ value }}</dd>
+                                {% endfor %}
+                            </dl>
+                        </div>
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ url_for('download') }}">
+                    <input type="hidden" name="payload" value='{{ data | tojson | safe }}'>
+                    <button type="submit" class="download-btn">Scarica PDF</button>
+                </form>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>
